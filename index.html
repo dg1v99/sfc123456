@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFC Lanchonete</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; background-color: #000; color: #FFD700; }
+  .logo { margin-top: 20px; margin-bottom: 10px; }
+  .logo img { width: 180px; }
+
+  .produtos-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .produto {
+    flex: 1 1 calc(33% - 20px);
+    max-width: 200px;
+    min-width: 150px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    margin: 10px;
+    background-color: #111;
+    color: #FFD700;
+    cursor: pointer;
+    vertical-align: top;
+  }
+
+  .produto img { width: 160px; border-radius: 10px; margin-top: 10px; }
+
+  .descricao, .compra { display: none; padding: 10px; color: #FFF; background-color: #222; border-radius: 5px; margin: 10px; text-align: left; }
+  .descricao b { color: #FFD700; }
+  .descricao em { display: block; margin-top: 5px; color: #ADFF2F; }
+
+  .compra label { display:block; margin:5px 0; }
+  .compra input, .compra select { width: 90%; padding:5px; margin-bottom:10px; border-radius:5px; }
+  .compra button { background-color:#25D366; color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; width:100%; }
+
+  .opcionais { text-align:left; margin-bottom:10px; }
+  .opcionais label { display:block; margin:3px 0; }
+
+  /* Responsivo: 2 produtos por linha se tela <600px */
+  @media screen and (max-width: 600px) {
+    .produto { flex: 1 1 calc(50% - 20px); }
+  }
+
+  /* Responsivo: 1 produto por linha se tela <400px */
+  @media screen and (max-width: 400px) {
+    .produto { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="logo">
+  <img src="img/logo-SFC.png" alt="Logo SFC Lanchonete">
+</div>
+
+<h1>Bem-vindo à SFC Lanchonete!</h1>
+<p>🍔 Na <b>SFC Lanchonete</b>, cada hambúrguer é mais que um lanche: é uma explosão de sabor!<br>
+Trabalhamos com ingredientes frescos, pão sempre macio e carne suculenta. Comer bem é viver uma experiência única — sabor de verdade tem nome: <b>SFC</b>!</p>
+
+<div class="produtos-container" id="produtos"></div>
+
+<script>
+let produtos = [
+  {nome:"Charquer Burger", foto:"img/xarger-burger2.jpg", descricao:"Carne Seca Desfiada, Cremecheese, QueijoCheddar, presunto, Ovo, bacon e batata palha.", whatsapp:"5522981438507", preco:25.90, precoCombo:50.00, frase:"Lanche + Batata Frita + Refrigerante!", opcionais:["Alface","Cebola","Picles","Ovo","Bacon","Queijo","Presunto","Molho Billy Jack","Molho Cremecheese"]},
+  {nome:"Egg Bacon", foto:"img/egg-bacon.jpg", descricao:"Carne, Bacon, QueijoCheddar, Ovo e Batata Palha. Salada: Alface, Cebola e Picles. Molhos: Billy Jack e Cremecheese.", whatsapp:"5522981438507", preco:19.90, precoCombo:29.90, frase:"Lanche + Batata Frita + Refrigerante!", opcionais:["Alface","Cebola","Picles","Ovo","Bacon","Queijo","Molho Billy Jack","Molho Cremecheese"]},
+  {nome:"Egg Calabresa", foto:"img/egg-calabresa1.jpg", descricao:"Carne, Ovo, Queijo Cheddar, Calabresa e Batata Palha. Salada: Alface, Cebola e Picles. Molhos: Billy Jack e Cremecheese.", whatsapp:"5522981438507", preco:23.00, precoCombo:47.00, frase:"Lanche + Batata Frita + Refrigerante", opcionais:["Alface","Cebola","Picles","Ovo","Queijo","Calabresa","Molho Billy Jack","Molho Cremecheese"]},
+  {nome:"X-Montanha", foto:"img/x-montanha.jpg", descricao:"4 Carnes, 4 Queijo Cheddar, 4 Presunto, Bacon, 2 Ovos e batata palha. Salada: Alface, Cebola e Picles. Molhos: Billy Jack e Cremecheese", whatsapp:"5522981438507", preco:50.00, precoCombo:60.90, frase:"Lanche + Batata Frita + Refrigerante.", opcionais:["Alface","Cebola","Picles","Ovo","Bacon","Queijo","Presunto","Molho Billy Jack","Molho Cremecheese"]},
+  {nome:"DuploX", foto:"img/duploX.jpg", descricao:"2 carnes, 2 queijos cheddar, cebola e picles. Molhos: Billy Jack e Cremecheese.", whatsapp:"5522981438507", preco:25.90, precoCombo:39.90, frase:"Lanche + Batata Frita + Refrigerante!", opcionais:["Alface","Cebola","Picles","Ovo","Bacon","Queijo","Molho Billy Jack","Molho Cremecheese"]},
+  {nome:"Burguer Triplo", foto:"img/hamburguer-triplo.png", descricao:"3 Carnes, 3 Queijo Cheddar, Ovo e Batata Palha. Salada: Alface, Cebola e Picles. Molhos: Billy Jack e Cremecheese.", whatsapp:"5522981438507", preco:30.90, precoCombo:39.90, frase:"Lanche + Batata Frita + Refrigerante", opcionais:["Alface","Cebola","Picles","Ovo","Queijo","Molho Billy Jack","Molho Cremecheese"]},
+  {nome:"Duplo Picanha", foto:"img/duplo-picanha.png", descricao:"2 Carnes de Picanha, 2 Queijo Cheddar e Batata Palha. Salada: Alface, Cebola e Picles. Molhos: Billy Jack e Cremecheese.", whatsapp:"5522981438507", preco:30.90, precoCombo:39.90, frase:"Lanche + Batata Frita + Refrigerante", opcionais:["Alface","Cebola","Picles","Ovo","Queijo","Molho Billy Jack","Molho Cremecheese"]},
+  {nome:"Egg X Burguer", foto:"img/egg x burguer.png", descricao:"Carne, Queijo Cheddar, Ovo e Batata Palha. Salada: Alface, Cebola e Picles. Molhos: Billy Jack e Cremecheese.", whatsapp:"5522981438507", preco:16.00, precoCombo:23.90, frase:"Lanche + Batata Frita + Refrigerante", opcionais:["Alface","Cebola","Picles","Ovo","Queijo","Molho Billy Jack","Molho Cremecheese"]},
+  {nome:"Kids", foto:"img/kids.png", descricao:"Carnes, Queijo Cheddar e Batata Palha. Salada: Alface, Cebola e Picles. Molhos: Billy Jack e Cremecheese.", whatsapp:"5522981438507", preco:12.00, precoCombo:23.00, frase:"Lanche + Batata Frita + guaravita + Brinde", opcionais:["Alface","Cebola","Picles","Queijo","Molho Billy Jack","Molho Cremecheese"]}
+];
+
+let div = document.getElementById("produtos");
+
+produtos.forEach((p,index)=>{
+  let checkboxes = "";
+  p.opcionais.forEach(opt=>{
+    checkboxes += `<label><input type="checkbox" id="opt-${index}-${opt}" checked> ${opt}</label>`;
+  });
+
+  div.innerHTML += `
+  <div class="produto">
+    <img src="${p.foto}" alt="${p.nome}" onclick="toggleDescricao(${index})">
+    <h3>${p.nome}</h3>
+    <div class="descricao" id="desc-${index}">
+      <p>${p.descricao}</p>
+      <p><b>Preço Lanche: R$ ${p.preco.toFixed(2)} | Combo: R$ ${p.precoCombo.toFixed(2)}</b></p>
+      <em>${p.frase}</em>
+      <button onclick="abrirCompra(event, ${index})">Comprar</button>
+    </div>
+    <div class="compra" id="compra-${index}">
+      <label>Quantos Lanches?</label>
+      <input type="number" id="qLanche-${index}" value="1" min="0">
+      <label>Quantos Combos?</label>
+      <input type="number" id="qCombo-${index}" value="0" min="0">
+      <label>Forma de pagamento:</label>
+      <select id="pagamento-${index}">
+        <option value="Pix">Pix</option>
+        <option value="Cartão">Cartão</option>
+        <option value="Dinheiro">Dinheiro</option>
+      </select>
+      <label>Seu Nome:</label>
+      <input type="text" id="nome-${index}" placeholder="Nome">
+      <label>Endereço:</label>
+      <input type="text" id="endereco-${index}" placeholder="Endereço">
+      <div class="opcionais">${checkboxes}</div>
+      <button onclick="enviarPedido(${index})">Confirmar Pedido</button>
+    </div>
+  </div>`;
+});
+
+function toggleDescricao(i){
+  let desc = document.getElementById(`desc-${i}`);
+  let compra = document.getElementById(`compra-${i}`);
+  if(desc.style.display === "block"){
+    desc.style.display = "none";
+    compra.style.display = "none";
+  } else {
+    document.querySelectorAll(".descricao").forEach(d=>d.style.display="none");
+    document.querySelectorAll(".compra").forEach(c=>c.style.display="none");
+    desc.style.display = "block";
+  }
+}
+
+function abrirCompra(e,i){
+  e.stopPropagation();
+  let compra = document.getElementById(`compra-${i}`);
+  compra.style.display = compra.style.display==="block" ? "none" : "block";
+}
+
+function enviarPedido(i){
+  let qLanche = document.getElementById(`qLanche-${i}`).value;
+  let qCombo = document.getElementById(`qCombo-${i}`).value;
+  let pagamento = document.getElementById(`pagamento-${i}`).value;
+  let nome = document.getElementById(`nome-${i}`).value;
+  let endereco = document.getElementById(`endereco-${i}`).value;
+
+  if(nome === "" || endereco === ""){
+    alert("Preencha Nome e Endereço!");
+    return;
+  }
+
+  let opcionaisSelecionados = [];
+  produtos[i].opcionais.forEach(opt=>{
+    if(document.getElementById(`opt-${i}-${opt}`).checked){
+      opcionaisSelecionados.push(opt);
+    }
+  });
+
+  let p = produtos[i];
+  let msg = `Olá, meu nome é ${nome}. Quero pedir:\n${qLanche} Lanche(s)\n${qCombo} Combo(s)\nProduto: ${p.nome}\nOpcionais: ${opcionaisSelecionados.join(", ")}\nForma de pagamento: ${pagamento}\nEndereço: ${endereco}`;
+  let url = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(msg)}`;
+  window.open(url,"_blank");
+}
+</script>
+</body>
+</html>
